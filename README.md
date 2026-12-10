@@ -479,16 +479,61 @@ defaults read com.apple.universalaccess HIDScrollZoomModifierMask    # 262144 = 
 ```
 
 **Time Machine exclusions.** There is no verb that lists them; `tmutil` only
-answers about paths handed to it, and needs Full Disk Access to answer at all:
+answers about paths handed to it:
 
 ```bash
 tmutil isexcluded ~/workspace ~/Library/Caches
-tmutil addexclusion -p <path>     # -p makes it stick to the path, not the inode
+tmutil addexclusion <path>        # sticky: an attribute on the item, no sudo
+sudo tmutil addexclusion -p <path> # by path, in the system prefs; needs Full Disk Access
 ```
 
-`~/workspace` is excluded, since it is a mount point for the disk image.
-`~/workspace.dmg.sparsebundle` is **not** excluded, so the projects inside it
-are backed up through the bundle itself rather than through the mount.
+Path exclusions are the `SkipPaths` array in
+`/Library/Preferences/com.apple.TimeMachine.plist`; volumes are
+`IncludedVolumeUUIDs` there.
+
+The `workspace` volume is in `IncludedVolumeUUIDs`, so Time Machine backs up
+the projects as files through the mount. `~/workspace.dmg.sparsebundle` is
+excluded: every write inside the volume rewrites 8 MB bands of the bundle, and
+backing up both would store every project twice.
+
+Sticky exclusions are set on `~/.cache`, `~/.lmstudio`,
+`~/Library/Application Support/Claude/vm_bundles`, the WhatsApp iCloud folder
+(`~/Library/Mobile Documents/57T9237FN3~net~whatsapp~WhatsApp`), and inside
+`~/workspace` on `projects/game/spikes`, `projects/game/build` and every
+`.venv`, `.uv-cache`, `node_modules`, `target` and `dist` folder. Time Machine
+has no wildcards, so a new one of these needs marking again:
+
+```bash
+cd ~/workspace && find . \( -name .venv -o -name .uv-cache -o -name node_modules \
+  -o -name target -o -name dist \) -prune -type d -print0 | xargs -0 tmutil addexclusion
+```
+
+### Arq
+
+[Arq 7](https://www.arqbackup.com) backs up to S3 Glacier Deep Archive daily
+at 10:00, in the plan "Back up to AWS". Its configuration is root-owned in
+`/Library/Application Support/ArqAgent/server.db` and is changed only through
+the Arq app. The plan has two folders:
+
+| Folder | Skips Time Machine exclusions | Notable wildcard excludes |
+|--------|-------------------------------|---------------------------|
+| `/Users` | yes | `*/workspace.dmg.sparsebundle`, `*/Library/Application Support/Claude/vm_bundles`, `*/.cache`, `*/.lmstudio`, `*/.ollama`, `.venv`, `.uv-cache`, `__pycache__`, `*.gguf`, `*.safetensors`, the WhatsApp iCloud folder |
+| `/Users/jan/workspace` | no; the folder is skipped when the volume is not mounted | `*/projects/game/spikes`, `*/projects/game/build`, `.venv`, `.uv-cache`, `node_modules`, `target`, `dist`, `__pycache__` |
+
+The exclusions are written out in both tools on purpose rather than relying
+on Arq reading Time Machine's. Arq cannot look inside a disk image, so the
+workspace volume is its own folder and the bundle is excluded.
+
+The plan materializes iCloud-only files before uploading them, so anything
+large in iCloud Drive needs its own exclude.
+
+Read the live exclusion list:
+
+```bash
+sqlite3 -readonly "/Library/Application Support/ArqAgent/server.db" \
+  "select json from backup_plans where active=1" | python3 -c \
+  'import json,sys; [print(f["localPath"], *f["wildcardExcludes"], sep="\n  ") for f in json.load(sys.stdin)["backupFolderPlansByUUID"].values()]'
+```
 
 ### micro
 

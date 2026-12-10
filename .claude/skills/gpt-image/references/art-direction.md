@@ -79,7 +79,11 @@ This line removes the tone-mapped look, but the light can still be even: every p
 
 > Light is uneven and physical: one low natural source, bounce light off stone, rim light on hair and shoulders. The camera exposes for the subject and the rest is a compromise: large parts of the frame fall into deep shadow where figures read only as silhouettes, the brightest sky and sunlit stone clip to white. Backgrounds, buildings and trees sink into darkness and are not fully legible. Imperfections of a real lens and film: slight chromatic aberration at the edges, halation around highlights, fine film grain, a casual slightly off-centre framing. No HDR, no local-contrast boost, no sharpening, no even fill light, no evenly lit film-set look.
 
-Why it works: a real camera has less dynamic range than the scene, so the photographer chooses what is exposed well and lets the rest go. Naming that choice gives the model permission to lose detail, which it otherwise never does. The background keeps its silhouette, so the place still feels large, and the eye goes to the well-lit subject. A light-only edit of a finished image ("keep this image exactly; change only the light and photographic quality") with this block improved images that were already good.
+Why it works: a real camera has less dynamic range than the scene, so the photographer chooses what is exposed well and lets the rest go. Naming that choice gives the model permission to lose detail, which it otherwise never does. The background keeps its silhouette, so the place still feels large, and the eye goes to the well-lit subject.
+
+Under overcast or soft light, describe where the light comes from and where it falls off. In a narrow street, only the strip of sky lights it: upper walls catch the light, ground floors and doorways go dark, and the nearest walls frame the shot as dark but readable masses. Without this, the model lights every wall the same from the near frame to the far end.
+
+Keep the whole exposure block, including the lens flaws. Cutting "chromatic aberration, halation, off-centre framing" and "the sky clips to white" made a photographic image read as generated.
 
 Do not overshoot: "the background falls into deep shadow" on its own turned a whole hillside into a flat black shape. Ask for silhouettes and shapes that stay readable, not for darkness.
 
@@ -136,7 +140,7 @@ A fig tree, a fisherman mending nets, laundry on a roof: ordinary objects make a
 Pass images through `edits` and give each one a role:
 
 - **Style only:** "Images 1 and 2 are style references only: copy their colour grade, lens character, light and atmosphere, not their content." This was the fastest way to reach a Midjourney-like look. Match the reference to the scene: glamorous, high-contrast references made humble scenes look fake, while soft film-photo references suited everyday scenes.
-- **Composition draft:** pass an earlier output and say "The input image is a draft for composition and content. Keep … Re-render it in the style below." This keeps a good layout while changing the style or fixing details.
+- **Composition draft:** pass an earlier output and say "The input image is a draft for composition and content. Keep … Re-render it in the style below." This keeps a good layout for painterly styles. **Not for photographic images:** an edit smooths every surface and loses the photographic look. For a photographic look, write the fixes into the prompt and generate a new image.
 - **Repeated edits drift.** Each edit of an edit loses a little and amplifies the last instruction. After two rounds, go back to the best earlier image as the draft, and make one change per round.
 - **Camera angle:** a screenshot works as "a reference for camera angle, framing and rendering only; do not copy its content".
 
