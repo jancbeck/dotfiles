@@ -169,7 +169,10 @@
       "effortLevel": "xhigh"
     },
     "claude-opus-5-5": {
-      "autoCompactWindow": "auto"
+      "autoCompactWindow": 500000
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": 500000
     }
   },
   "autoUpdatesChannel": "latest",
