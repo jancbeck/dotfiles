@@ -365,6 +365,63 @@ sudo sh -c 'sed "s/^#auth/auth/" /etc/pam.d/sudo_local.template > /etc/pam.d/sud
 The result is one active line: `auth sufficient pam_tid.so`. It does not apply
 over SSH.
 
+### SSH from the phone
+
+The personal Mac accepts SSH from an iPhone, to start or check long jobs while
+away. The phone runs Termius; the connection goes over Tailscale and Mosh; jobs
+run inside tmux, so they keep running when the phone disconnects.
+
+| Piece | Where | Role |
+|-------|-------|------|
+| Tailscale | `tailscale-app` in `~/Brewfile.personal`, and the iOS app | Private network between Mac and phone; reach the Mac by its MagicDNS name |
+| Remote Login | Settings → General → Sharing, for this user only | The SSH server |
+| Keys only | `/etc/ssh/sshd_config.d/100-keys-only.conf` | No password logins |
+| Mosh | `mosh` in `~/Brewfile.personal` | A session that survives sleep and network changes |
+| Firewall | Settings → Network → Firewall | On; `mosh-server` allowed by hand |
+| tmux | `~/Brewfile` | Keeps the job alive on the Mac |
+
+Turn off password logins. sshd takes the first value it reads, and files in
+`sshd_config.d/` are read in name order:
+
+```bash
+printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\n' | sudo tee /etc/ssh/sshd_config.d/100-keys-only.conf
+sudo ssh-keygen -A    # host keys; macOS otherwise makes them on the first connection
+sudo sshd -T | grep -iE '^(passwordauthentication|kbdinteractiveauthentication)'   # both "no"
+```
+
+Allow `mosh-server` through the firewall. Run this again after Homebrew upgrades
+mosh, since the firewall tracks the binary:
+
+```bash
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add /opt/homebrew/bin/mosh-server
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp /opt/homebrew/bin/mosh-server
+```
+
+The phone key is generated in Termius and its public half appended to
+`~/.ssh/authorized_keys`, one key per line, so one device can be revoked by
+deleting its line. Check that the file ends with a newline before appending.
+
+In Termius: Mosh on, agent forwarding off, and the server command with the full
+path, because a non-login shell does not read `.zprofile` and so has no Homebrew
+on PATH:
+
+```
+/opt/homebrew/bin/mosh-server new -s -c 256 -l LANG=en_US.UTF-8
+```
+
+`-s` makes mosh-server listen only on the address the SSH connection came in on,
+which over Tailscale is the Mac's tailnet address.
+
+Start a long job inside tmux, and keep the Mac awake for it:
+
+```bash
+tmux new -s job
+caffeinate -i <command>
+```
+
+Ctrl-b d detaches; `tmux attach -t job` returns from the phone or the Mac.
+
 ### Visual Studio Code
 
 Settings Sync carries extensions, settings, and keybindings — sign in and they

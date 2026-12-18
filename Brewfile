@@ -89,7 +89,6 @@ cask "maccy"
 cask "rectangle"
 cask "spokenly"
 cask "syntax-highlight"
-cask "tailscale-app"
 cask "the-unarchiver"
 cask "upscayl"
 # Media and communication

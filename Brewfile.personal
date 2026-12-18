@@ -15,6 +15,10 @@ cask "shapr3d"
 cask "telegram"
 cask "whatsapp"
 cask "cloudflare-warp"
+# Private network to reach this Mac from the phone over SSH
+cask "tailscale-app"
+# Server side of Mosh, the roaming SSH session Termius uses from the phone
+brew "mosh"
 # Bitcoin wallet
 cask "sparrow"
 # Mac App Store: only where no cask exists. Installs need an App Store sign-in

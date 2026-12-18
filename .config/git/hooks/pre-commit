@@ -7,4 +7,4 @@ if ! command -v betterleaks >/dev/null 2>&1; then
   echo "pre-commit: betterleaks not installed (brew install betterleaks); refusing to commit unscanned" >&2
   exit 1
 fi
-exec betterleaks git . --pre-commit --staged --redact
+git diff --cached | betterleaks stdin --redact --no-banner
